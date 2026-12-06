@@ -1,0 +1,130 @@
+
+    <html>
+    <head>
+        <meta charset="utf-8">
+        <style>
+            body { font-family: Arial, sans-serif; margin: 20px; }
+            table { border-collapse: collapse; width: 100%; max-width: 900px; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+            th, td { border: 1px solid #dddddd; padding: 8px 12px; text-align: center; }
+            th { background-color: #f4f4f4; font-weight: bold; }
+            tr:nth-child(even) { background-color: #f9f9f9; }
+            .good { color: green; font-weight: bold; }
+            .bad { color: red; font-weight: bold; }
+        </style>
+    </head>
+    <body>
+        <h2>Таблица 1 — Сравнение аналитических ориентиров и результатов симуляции (f=0)</h2>
+        <table>
+            <tr>
+                <th>Архитектура</th>
+                <th>Метрика</th>
+                <th>Теория</th>
+                <th>Симуляция (Среднее)</th>
+                <th>Отн. ошибка, %</th>
+            </tr>
+    
+            <tr>
+                <td rowspan="3"><b>Центр (M/M/1)</b></td>
+                <td>W (с сетью)</td>
+                <td>2.5400</td>
+                <td>2.6406</td>
+                <td class="good">4.0%</td>
+            </tr>
+            <tr>
+                <td>L</td>
+                <td>1.5000</td>
+                <td>1.5809</td>
+                <td class="bad">5.4%</td>
+            </tr>
+            <tr>
+                <td>Lq</td>
+                <td>0.9000</td>
+                <td>0.9807</td>
+                <td class="bad">9.0%</td>
+            </tr>
+        
+            <tr>
+                <td rowspan="3"><b>Отдельные (равные)</b></td>
+                <td>W (с сетью)</td>
+                <td>10.0400</td>
+                <td>10.2952</td>
+                <td class="good">2.5%</td>
+            </tr>
+            <tr>
+                <td>L</td>
+                <td>6.0000</td>
+                <td>6.1608</td>
+                <td class="good">2.7%</td>
+            </tr>
+            <tr>
+                <td>Lq</td>
+                <td>3.6000</td>
+                <td>3.7596</td>
+                <td class="good">4.4%</td>
+            </tr>
+        
+            <tr>
+                <td rowspan="3"><b>Общая (равные)</b></td>
+                <td>W (с сетью)</td>
+                <td>4.7576</td>
+                <td>4.7430</td>
+                <td class="good">0.3%</td>
+            </tr>
+            <tr>
+                <td>L</td>
+                <td>2.8300</td>
+                <td>2.8385</td>
+                <td class="good">0.3%</td>
+            </tr>
+            <tr>
+                <td>Lq</td>
+                <td>0.4305</td>
+                <td>0.4374</td>
+                <td class="good">1.6%</td>
+            </tr>
+        
+            <tr>
+                <td rowspan="3"><b>Отдельные (доп. мощн.)</b></td>
+                <td>W (с сетью)</td>
+                <td>5.9224</td>
+                <td>6.0074</td>
+                <td class="good">1.4%</td>
+            </tr>
+            <tr>
+                <td>L</td>
+                <td>3.5300</td>
+                <td>3.5954</td>
+                <td class="good">1.9%</td>
+            </tr>
+            <tr>
+                <td>Lq</td>
+                <td>1.6540</td>
+                <td>1.7194</td>
+                <td class="good">4.0%</td>
+            </tr>
+        
+            <tr>
+                <td rowspan="3"><b>Общая (доп. мощн.)</b></td>
+                <td>W (с сетью)</td>
+                <td>3.3777</td>
+                <td>3.3555</td>
+                <td class="good">0.7%</td>
+            </tr>
+            <tr>
+                <td>L</td>
+                <td>2.0000</td>
+                <td>2.0078</td>
+                <td class="good">0.4%</td>
+            </tr>
+            <tr>
+                <td>Lq</td>
+                <td>0.1276</td>
+                <td>0.1318</td>
+                <td class="good">3.3%</td>
+            </tr>
+        
+        </table>
+        <p><i>* Зеленым выделены ошибки в пределах статистической погрешности (менее 5-8%), что подтверждает корректность модели.</i></p>
+    </body>
+    </html>
+    

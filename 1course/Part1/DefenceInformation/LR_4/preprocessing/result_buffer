@@ -1,0 +1,147 @@
+=== Run information ===
+
+Scheme:       weka.classifiers.misc.InputMappedClassifier -I -trim -W weka.classifiers.trees.RandomForest -- -P 100 -I 100 -num-slots 1 -K 0 -M 1.0 -V 0.001 -S 1
+Relation:     9-weka.filters.unsupervised.instance.RemovePercentage-P20.0
+Instances:    40374
+Attributes:   42
+              duration
+               protocol_type
+               service
+               flag
+               src_bytes
+               dst_bytes
+               land
+               wrong_fragment
+               urgent
+               hot
+               num_failed_logins
+               logged_in
+               num_compromised
+               root_shell
+               su_attempted
+               num_root
+               num_file_creations
+               num_shells
+               num_access_files
+               num_outbound_cmds
+               is_host_login
+               is_guest_login
+               count
+               srv_count
+               serror_rate
+               srv_error_rate
+               rerror_rate
+               srv_rerror_rate
+               same_srv_rate
+               diff_srv_rate
+               srv_diff_host_rate
+               dst_host_count
+               dst_host_srv_count
+               dst_host_same_srv_rate
+               dst_host_diff_srv_rate
+               dst_host_same_src_port_rate
+               dst_host_srv_diff_host_rate
+               dst_host_serror_rate
+               dst_host_srv_serror_rate
+               dst_host_rerror_rate
+               dst_host_srv_rerror_rate
+               AttackType
+Test mode:    user supplied test set:  size unknown (reading incrementally)
+
+=== Classifier model (full training set) ===
+
+InputMappedClassifier:
+
+RandomForest
+
+Bagging with 100 iterations and base learner
+
+weka.classifiers.trees.RandomTree -K 0 -M 1.0 -V 0.001 -S 1 -do-not-check-capabilities
+Attribute mappings:
+
+Model attributes                        	    Incoming attributes
+----------------------------------------	    ----------------
+(numeric) duration                      	--> 1 (numeric) duration
+(nominal)  protocol_type                	--> 2 (nominal)  protocol_type
+(nominal)  service                      	--> 3 (nominal)  service
+(nominal)  flag                         	--> 4 (nominal)  flag
+(numeric)  src_bytes                    	--> 5 (numeric)  src_bytes
+(numeric)  dst_bytes                    	--> 6 (numeric)  dst_bytes
+(numeric)  land                         	--> 7 (numeric)  land
+(numeric)  wrong_fragment               	--> 8 (numeric)  wrong_fragment
+(numeric)  urgent                       	--> 9 (numeric)  urgent
+(numeric)  hot                          	--> 10 (numeric)  hot
+(numeric)  num_failed_logins            	--> 11 (numeric)  num_failed_logins
+(numeric)  logged_in                    	--> 12 (numeric)  logged_in
+(numeric)  num_compromised              	--> 13 (numeric)  num_compromised
+(numeric)  root_shell                   	--> 14 (numeric)  root_shell
+(numeric)  su_attempted                 	--> 15 (numeric)  su_attempted
+(numeric)  num_root                     	--> 16 (numeric)  num_root
+(numeric)  num_file_creations           	--> 17 (numeric)  num_file_creations
+(numeric)  num_shells                   	--> 18 (numeric)  num_shells
+(numeric)  num_access_files             	--> 19 (numeric)  num_access_files
+(numeric)  num_outbound_cmds            	--> 20 (numeric)  num_outbound_cmds
+(numeric)  is_host_login                	--> 21 (numeric)  is_host_login
+(numeric)  is_guest_login               	--> 22 (numeric)  is_guest_login
+(numeric)  count                        	--> 23 (numeric)  count
+(numeric)  srv_count                    	--> 24 (numeric)  srv_count
+(numeric)  serror_rate                  	--> 25 (numeric)  serror_rate
+(numeric)  srv_error_rate               	--> 26 (numeric)  srv_error_rate
+(numeric)  rerror_rate                  	--> 27 (numeric)  rerror_rate
+(numeric)  srv_rerror_rate              	--> 28 (numeric)  srv_rerror_rate
+(numeric)  same_srv_rate                	--> 29 (numeric)  same_srv_rate
+(numeric)  diff_srv_rate                	--> 30 (numeric)  diff_srv_rate
+(numeric)  srv_diff_host_rate           	--> 31 (numeric)  srv_diff_host_rate
+(numeric)  dst_host_count               	--> 32 (numeric)  dst_host_count
+(numeric)  dst_host_srv_count           	--> 33 (numeric)  dst_host_srv_count
+(numeric)  dst_host_same_srv_rate       	--> 34 (numeric)  dst_host_same_srv_rate
+(numeric)  dst_host_diff_srv_rate       	--> 35 (numeric)  dst_host_diff_srv_rate
+(numeric)  dst_host_same_src_port_rate  	--> 36 (numeric)  dst_host_same_src_port_rate
+(numeric)  dst_host_srv_diff_host_rate  	--> 37 (numeric)  dst_host_srv_diff_host_rate
+(numeric)  dst_host_serror_rate         	--> 38 (numeric)  dst_host_serror_rate
+(numeric)  dst_host_srv_serror_rate     	--> 39 (numeric)  dst_host_srv_serror_rate
+(numeric)  dst_host_rerror_rate         	--> 40 (numeric)  dst_host_rerror_rate
+(numeric)  dst_host_srv_rerror_rate     	--> 41 (numeric)  dst_host_srv_rerror_rate
+(nominal)  AttackType                   	--> 42 (nominal)  AttackType
+
+
+Time taken to build model: 6.62 seconds
+
+=== Evaluation on test set ===
+
+Time taken to test model on supplied test set: 0.21 seconds
+
+=== Summary ===
+
+Correctly Classified Instances        7568               74.9752 %
+Incorrectly Classified Instances      2526               25.0248 %
+Kappa statistic                          0.6426
+Mean absolute error                      0.0909
+Root mean squared error                  0.2593
+Relative absolute error                 45.9435 %
+Root relative squared error             78.0404 %
+Total Number of Instances            10094     
+
+=== Detailed Accuracy By Class ===
+
+                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
+                 0,949    0,211    0,750      0,949    0,838      0,724    0,870     0,736     smurf.
+                 0,881    0,095    0,749      0,881    0,810      0,746    0,890     0,703     normal.
+                 0,770    0,047    0,750      0,770    0,760      0,715    0,864     0,620     neptune.
+                 0,373    0,008    0,749      0,373    0,498      0,508    0,678     0,354     teardrop.
+                 0,162    0,003    0,743      0,162    0,266      0,334    0,588     0,183     pod.
+                 0,089    0,001    0,755      0,089    0,159      0,250    0,540     0,128     guess_passwd.
+                 0,018    0,000    0,727      0,018    0,034      0,108    0,503     0,065     buffer_overflow.
+Weighted Avg.    0,750    0,116    0,749      0,750    0,703      0,646    0,817     0,601     
+
+=== Confusion Matrix ===
+
+    a    b    c    d    e    f    g   <-- classified as
+ 3832  104   82    8    6    4    0 |    a = smurf.
+  214 2169   56   16    5    2    0 |    b = normal.
+  235  111 1205    9    4    1    0 |    c = neptune.
+  200  122   65  233    4    1    0 |    d = teardrop.
+  218  124   66    9   81    2    0 |    e = pod.
+  194  132   55   22    4   40    3 |    f = guess_passwd.
+  216  133   77   14    5    3    8 |    g = buffer_overflow.
+
