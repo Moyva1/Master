@@ -1,0 +1,184 @@
+
+    <html><head><meta charset="utf-8">
+    <style>
+        table { border-collapse: collapse; width: 100%; max-width: 900px; font-family: Arial; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+        th { background-color: #f4f4f4; }
+        .good { color: green; }
+        .bad { color: red; font-weight: bold; }
+        .row-head { text-align: left; font-weight: bold; background-color: #f9f9f9; }
+    </style></head><body>
+    <h2>Таблица 1 — Результаты оценки устойчивости классификатора (Вариант 8)</h2>
+    <table>
+        <tr>
+            <th>Тип возмущения</th>
+            <th>Уровень</th>
+            <th>Accuracy</th>
+            <th>Macro-F1</th>
+            <th>Balanced Acc</th>
+        </tr>
+    
+            <tr>
+                <td rowspan='5' class='row-head'>Гауссовский шум (σ)</td>
+                <td>0.0</td>
+                <td class='good'>0.9815</td>
+                <td>0.9815</td>
+                <td>0.9813</td>
+            </tr>
+            
+            <tr>
+                
+                <td>1.2</td>
+                <td class='good'>0.8855</td>
+                <td>0.8897</td>
+                <td>0.8850</td>
+            </tr>
+            
+            <tr>
+                
+                <td>2.2</td>
+                <td class='bad'>0.6920</td>
+                <td>0.7151</td>
+                <td>0.6913</td>
+            </tr>
+            
+            <tr>
+                
+                <td>4.5</td>
+                <td class='bad'>0.3727</td>
+                <td>0.3930</td>
+                <td>0.3726</td>
+            </tr>
+            
+            <tr>
+                
+                <td>7.5</td>
+                <td class='bad'>0.2141</td>
+                <td>0.2002</td>
+                <td>0.2142</td>
+            </tr>
+            
+            <tr>
+                <td rowspan='5' class='row-head'>Пропуски (доля)</td>
+                <td>0.0</td>
+                <td class='good'>0.9815</td>
+                <td>0.9815</td>
+                <td>0.9813</td>
+            </tr>
+            
+            <tr>
+                
+                <td>0.06</td>
+                <td class='good'>0.9707</td>
+                <td>0.9707</td>
+                <td>0.9707</td>
+            </tr>
+            
+            <tr>
+                
+                <td>0.16</td>
+                <td class='good'>0.9352</td>
+                <td>0.9353</td>
+                <td>0.9353</td>
+            </tr>
+            
+            <tr>
+                
+                <td>0.26</td>
+                <td class='good'>0.8900</td>
+                <td>0.8910</td>
+                <td>0.8903</td>
+            </tr>
+            
+            <tr>
+                
+                <td>0.4</td>
+                <td class='bad'>0.7881</td>
+                <td>0.7941</td>
+                <td>0.7888</td>
+            </tr>
+            
+            <tr>
+                <td rowspan='5' class='row-head'>Локальная маска (доля)</td>
+                <td>0.0</td>
+                <td class='good'>0.9815</td>
+                <td>0.9815</td>
+                <td>0.9813</td>
+            </tr>
+            
+            <tr>
+                
+                <td>0.06</td>
+                <td class='bad'>0.5416</td>
+                <td>0.5410</td>
+                <td>0.5406</td>
+            </tr>
+            
+            <tr>
+                
+                <td>0.16</td>
+                <td class='bad'>0.4007</td>
+                <td>0.3880</td>
+                <td>0.3995</td>
+            </tr>
+            
+            <tr>
+                
+                <td>0.26</td>
+                <td class='bad'>0.3332</td>
+                <td>0.3061</td>
+                <td>0.3318</td>
+            </tr>
+            
+            <tr>
+                
+                <td>0.4</td>
+                <td class='bad'>0.2350</td>
+                <td>0.1957</td>
+                <td>0.2338</td>
+            </tr>
+            
+            <tr>
+                <td rowspan='5' class='row-head'>Квантизация (уровни)</td>
+                <td>16.0</td>
+                <td class='good'>0.9815</td>
+                <td>0.9815</td>
+                <td>0.9813</td>
+            </tr>
+            
+            <tr>
+                
+                <td>12.0</td>
+                <td class='good'>0.9815</td>
+                <td>0.9815</td>
+                <td>0.9813</td>
+            </tr>
+            
+            <tr>
+                
+                <td>9.0</td>
+                <td class='good'>0.9815</td>
+                <td>0.9815</td>
+                <td>0.9813</td>
+            </tr>
+            
+            <tr>
+                
+                <td>4.0</td>
+                <td class='good'>0.9741</td>
+                <td>0.9739</td>
+                <td>0.9738</td>
+            </tr>
+            
+            <tr>
+                
+                <td>2.0</td>
+                <td class='good'>0.8593</td>
+                <td>0.8608</td>
+                <td>0.8588</td>
+            </tr>
+            
+    </table>
+    <p><i>* Зеленым выделены уровни, где средняя точность выше установленного порога 85%. Красным — ниже порога.</i></p>
+    </body></html>
+    
