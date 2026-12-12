@@ -1,7 +1,5 @@
 import numpy as np
 import pandas as pd
-import math
-from collections import deque
 import time
 
 # ==========================================
@@ -23,6 +21,13 @@ FALSE_ALARM_PROB = 0.0005
 
 SEEDS = range(2700, 2730) # 30 прогонов
 
+# Предрасчет смещений для датчика (манхэттенское расстояние)
+SENSOR_OFFSETS = [
+    (dx, dy) for dx in range(-SENSOR_RADIUS, SENSOR_RADIUS + 1)
+    for dy in range(-SENSOR_RADIUS, SENSOR_RADIUS + 1)
+    if abs(dx) + abs(dy) <= SENSOR_RADIUS
+]
+
 def manhattan(p1, p2):
     return abs(p1[0] - p2[0]) + abs(p1[1] - p2[1])
 
@@ -33,7 +38,6 @@ class Anomaly:
         self.start = start_step
         self.end = start_step + duration
         self.detected = False
-        self.detection_step = None
 
     def is_active(self, step):
         return self.start <= step < self.end
@@ -43,71 +47,82 @@ class Agent:
         self.id = id
         self.pos = pos
         self.policy = policy
-        self.local_map = np.zeros((GRID_SIZE, GRID_SIZE), dtype=int) - 1 # -1 = не видел
+        self.local_map = np.full((GRID_SIZE, GRID_SIZE), -1, dtype=int) # -1 = не видел
         self.target = None
         self.moves = 0
         self.sent_msgs = 0
         self.delivered_msgs = 0
 
     def sense(self, step, anomalies):
-        """Обновляет локальную карту и проверяет аномалии/ложные тревоги"""
         detections = []
         false_alarms = 0
-        
-        # 1. Обновление карты и поиск активных аномалий в радиусе
         active_in_radius = False
-        for x in range(max(0, self.pos[0]-SENSOR_RADIUS), min(GRID_SIZE, self.pos[0]+SENSOR_RADIUS+1)):
-            for y in range(max(0, self.pos[1]-SENSOR_RADIUS), min(GRID_SIZE, self.pos[1]+SENSOR_RADIUS+1)):
-                if manhattan(self.pos, (x, y)) <= SENSOR_RADIUS:
-                    self.local_map[x, y] = step
+        
+        # 1. Обновление карты (быстро через предрасчитанные смещения)
+        for dx, dy in SENSOR_OFFSETS:
+            nx, ny = self.pos[0] + dx, self.pos[1] + dy
+            if 0 <= nx < GRID_SIZE and 0 <= ny < GRID_SIZE:
+                self.local_map[nx, ny] = step
                     
+        # 2. Поиск активных аномалий
         for a in anomalies:
             if a.is_active(step) and manhattan(self.pos, a.pos) <= SENSOR_RADIUS:
                 detections.append(a)
                 active_in_radius = True
                 
-        # 2. Ложная тревога (только если нет реальных аномалий рядом)
+        # 3. Ложная тревога
         if not active_in_radius and np.random.rand() < FALSE_ALARM_PROB:
             false_alarms = 1
             
         return detections, false_alarms
 
     def choose_target(self, global_map, step):
-        """Выбор цели движения в зависимости от политики"""
+        """Векторизованный поиск цели"""
         if self.policy == 'central':
             knowledge_map = global_map
         else:
             knowledge_map = self.local_map
             
-        # Ищем ближайшую клетку, которую давно не видели (или не видели вообще)
-        best_dist = float('inf')
-        best_pos = self.pos
+        # 1. Ищем непосещенные клетки (-1)
+        unvisited_mask = (knowledge_map == -1)
+        if np.any(unvisited_mask):
+            xs, ys = np.where(unvisited_mask)
+            distances = np.abs(xs - self.pos[0]) + np.abs(ys - self.pos[1])
+            distances = distances.astype(float)  # Приведение к float для np.inf
+            distances[distances == 0] = np.inf   # Исключаем свою клетку
+            best_idx = np.argmin(distances)
+            if distances[best_idx] != np.inf:
+                self.target = (xs[best_idx], ys[best_idx])
+                return
+
+        # 2. Если всё посещено, идем к самой "старой" клетке
+        valid_mask = (knowledge_map >= 0)
+        if not np.any(valid_mask):
+            self.target = self.pos
+            return
+            
+        min_step = np.min(knowledge_map[valid_mask])
+        oldest_mask = (knowledge_map == min_step)
         
-        # Если мы видим аномалию, идем к ней
-        # (В упрощенной модели мы просто идем к самой "старой" клетке в знании)
-        min_step = np.min(knowledge_map[knowledge_map >= 0]) if np.any(knowledge_map >= 0) else -1
-        target_val = min_step
+        xs, ys = np.where(oldest_mask)
+        distances = np.abs(xs - self.pos[0]) + np.abs(ys - self.pos[1])
+        distances = distances.astype(float)  # Приведение к float для np.inf
+        distances[distances == 0] = np.inf
+        best_idx = np.argmin(distances)
         
-        for x in range(GRID_SIZE):
-            for y in range(GRID_SIZE):
-                val = knowledge_map[x, y]
-                if val == target_val or val == -1:
-                    d = manhattan(self.pos, (x, y))
-                    if d > 0 and d < best_dist:
-                        best_dist = d
-                        best_pos = (x, y)
-                        
-        self.target = best_pos
+        if distances[best_idx] != np.inf:
+            self.target = (xs[best_idx], ys[best_idx])
+        else:
+            self.target = self.pos
 
     def move(self):
-        """Движение на 1 шаг к цели"""
         if self.target is None or self.pos == self.target:
             return
             
         dx = 0 if self.target[0] == self.pos[0] else (1 if self.target[0] > self.pos[0] else -1)
         dy = 0 if self.target[1] == self.pos[1] else (1 if self.target[1] > self.pos[1] else -1)
         
-        # Двигаемся только по одной оси за шаг (чтобы не срезать углы, хотя тут препятствий нет)
+        # Движение по одной оси
         if np.random.rand() < 0.5 and dx != 0:
             new_pos = (self.pos[0] + dx, self.pos[1])
         elif dy != 0:
@@ -117,7 +132,6 @@ class Agent:
         else:
             new_pos = self.pos
             
-        # Проверка границ
         if 0 <= new_pos[0] < GRID_SIZE and 0 <= new_pos[1] < GRID_SIZE:
             self.pos = new_pos
             self.moves += 1
@@ -128,14 +142,12 @@ class World:
         self.policy = policy
         self.anomalies = []
         
-        # Генерация аномалий (фиксированная для всех политик при одном seed)
         for i in range(NUM_ANOMALIES):
             pos = (np.random.randint(GRID_SIZE), np.random.randint(GRID_SIZE))
             start = np.random.randint(0, ANOMALY_START_MAX + 1)
             dur = np.random.randint(ANOMALY_LIFE_MIN, ANOMALY_LIFE_MAX + 1)
             self.anomalies.append(Anomaly(i, pos, start, dur))
             
-        # Генерация агентов (начальные позиции)
         self.agents = []
         for i in range(NUM_AGENTS):
             pos = (np.random.randint(GRID_SIZE), np.random.randint(GRID_SIZE))
@@ -145,7 +157,7 @@ class World:
         self.covered_by_sensors = set()
 
     def get_global_map(self):
-        global_map = np.zeros((GRID_SIZE, GRID_SIZE), dtype=int) - 1
+        global_map = np.full((GRID_SIZE, GRID_SIZE), -1, dtype=int)
         for a in self.agents:
             global_map = np.maximum(global_map, a.local_map)
         return global_map
@@ -161,7 +173,6 @@ class World:
                     sent += 1
                     if np.random.rand() > MESSAGE_LOSS:
                         delivered += 1
-                        # Обмен: берем максимум (самое свежее наблюдение)
                         a.local_map = np.maximum(a.local_map, b.local_map)
         return sent, delivered
 
@@ -183,17 +194,16 @@ class World:
                     if d.id not in detected_anomalies:
                         detected_anomalies.add(d.id)
                         d.detected = True
-                        d.detection_step = step
                         detections_count += 1
                     else:
                         repeated_detections += 1
                         
-            # 2. Покрытие (все клетки, которые были в радиусе датчиков)
+            # 2. Покрытие
             for a in self.agents:
-                for x in range(max(0, a.pos[0]-SENSOR_RADIUS), min(GRID_SIZE, a.pos[0]+SENSOR_RADIUS+1)):
-                    for y in range(max(0, a.pos[1]-SENSOR_RADIUS), min(GRID_SIZE, a.pos[1]+SENSOR_RADIUS+1)):
-                        if manhattan(a.pos, (x, y)) <= SENSOR_RADIUS:
-                            self.covered_by_sensors.add((x, y))
+                for dx, dy in SENSOR_OFFSETS:
+                    nx, ny = a.pos[0] + dx, a.pos[1] + dy
+                    if 0 <= nx < GRID_SIZE and 0 <= ny < GRID_SIZE:
+                        self.covered_by_sensors.add((nx, ny))
                             
             cov_pct = len(self.covered_by_sensors) / (GRID_SIZE * GRID_SIZE) * 100
             for threshold in [80, 90, 95]:
@@ -201,22 +211,19 @@ class World:
                     coverage_times[threshold] = step
 
             # 3. Обмен сообщениями
-            sent, delivered = 0, 0
             if step % COMM_PERIOD == 0 and step > 0:
                 sent, delivered = self.exchange_messages()
                 for a in self.agents:
-                    a.sent_msgs += sent // NUM_AGENTS # Упрощенно
+                    a.sent_msgs += sent // NUM_AGENTS
                     a.delivered_msgs += delivered // NUM_AGENTS
 
-            # 4. Выбор цели
-            global_map = self.get_global_map() if self.policy == 'central' else None
-            for a in self.agents:
-                a.choose_target(global_map, step)
-                
-            # 5. Движение
-            if step % MOVE_PERIOD == 0 and step > 0:
+            # 4. Выбор цели и движение
+            if step % MOVE_PERIOD == 0:
+                global_map = self.get_global_map() if self.policy == 'central' else None
                 for a in self.agents:
-                    a.move()
+                    a.choose_target(global_map, step)
+                    if step > 0:
+                        a.move()
 
         # Финальный подсчет
         total_recall = len(detected_anomalies) / NUM_ANOMALIES
@@ -246,9 +253,11 @@ class World:
 
 def main():
     all_results = []
-    print("Запуск симуляции (30 seed × 3 политики)...")
+    print("Запуск оптимизированной симуляции (30 seed × 3 политики)...")
+    start_time = time.time()
     
-    for seed in SEEDS:
+    for i, seed in enumerate(SEEDS):
+        print(f"Прогон {i+1}/30 (seed={seed})...")
         for policy in ['central', 'distributed', 'no_exchange']:
             world = World(seed, policy)
             res = world.run()
@@ -257,9 +266,8 @@ def main():
             
     df = pd.DataFrame(all_results)
     df.to_csv('lab3_results.csv', index=False)
-    print(f"Готово! Сохранено {len(df)} строк в lab3_results.csv")
+    print(f"\nГотово! Сохранено {len(df)} строк в lab3_results.csv")
+    print(f"Общее время: {time.time() - start_time:.1f} сек.")
 
 if __name__ == '__main__':
-    start = time.time()
     main()
-    print(f"Время выполнения: {time.time() - start:.1f} сек.")
