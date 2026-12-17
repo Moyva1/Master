@@ -1,0 +1,61 @@
+
+    <html><head><meta charset="utf-8">
+    <style>
+        table { border-collapse: collapse; width: 100%; max-width: 1000px; font-family: Arial; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: center; font-size: 13px; }
+        th { background-color: #f4f4f4; font-weight: bold; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .left { text-align: left; }
+    </style></head><body>
+    <h2>Таблица 1 — Сравнение политик координации (Вариант 8, среднее ± СКО)</h2>
+    <table>
+        <tr>
+            <th class="left">Политика</th>
+            <th>Покрытие, %</th>
+            <th>t80 (шаг)</th>
+            <th>t90 (шаг)</th>
+            <th>Recall</th>
+            <th>Precision</th>
+            <th>Ложные тревоги</th>
+            <th>Пропущенные</th>
+            <th>Затраты (у.е.)</th>
+        </tr>
+        <tr>
+            <td class="left"><b>Центральная</b></td>
+            <td>100.0 ± 0.0</td>
+            <td>36.2 ± 13.4</td>
+            <td>64.8 ± 31.0</td>
+            <td>0.733 ± 0.126</td>
+            <td>0.708 ± 0.142</td>
+            <td>3.7 ± 2.4</td>
+            <td>2.9</td>
+            <td>884.0 ± 0.0</td>
+        </tr>
+        
+        <tr>
+            <td class="left"><b>Распределенная (обмен)</b></td>
+            <td>99.8 ± 0.4</td>
+            <td>41.7 ± 16.4</td>
+            <td>105.9 ± 64.8</td>
+            <td>0.652 ± 0.159</td>
+            <td>0.633 ± 0.140</td>
+            <td>4.5 ± 2.4</td>
+            <td>3.8</td>
+            <td>1260.0 ± 77.8</td>
+        </tr>
+        
+        <tr>
+            <td class="left"><b>Автономная (без обмена)</b></td>
+            <td>90.1 ± 5.3</td>
+            <td>46.1 ± 20.0</td>
+            <td>74.3 ± 29.0</td>
+            <td>0.418 ± 0.138</td>
+            <td>0.585 ± 0.200</td>
+            <td>3.6 ± 2.3</td>
+            <td>6.4</td>
+            <td>884.0 ± 0.0</td>
+        </tr>
+        
+    </table>
+    <p><i>* t80, t90 — шаги достижения 80% и 90% покрытия. Затраты = число движений + 0.1 * отправленные сообщения.</i></p>
+    </body></html>
