@@ -136,10 +136,10 @@ def balanced_concession(pareto_set):
 m3 = {}
 
 _, li_q, _, _ = concession(pareto_points, base_idx=0, concession_pct=20)
-m3["M3 (уступка по качеству)"] = li_q
+m3["M3 (уступка по производительности)"] = li_q
 
 _, li_p, _, _ = concession(pareto_points, base_idx=1, concession_pct=20)
-m3["M3 (уступка по производительности)"] = li_p
+m3["M3 (уступка по качеству)"] = li_p
 
 _, li_bal = balanced_concession(pareto_points)
 m3["M3 (сбалансированный)"] = li_bal
